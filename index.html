@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SUPREME">
+<meta name="theme-color" content="#0C0D10">
+<title>SUPREME · Tennis Rounds</title>
+<style>
+  :root{
+    --bg:#0C0D10; --panel:#16181D; --panel2:#1E2128; --line:#2A2E37;
+    --ink:#F4F5F1; --mut:#7E828E; --mut2:#565A64;
+    --mixed:#FFC21A; --men:#4FA8FF; --women:#FF6FB0;
+    --win:#8BF06A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  body{max-width:560px;margin:0 auto;padding:0 14px 44px;min-height:100vh}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .cap{text-transform:uppercase;letter-spacing:.14em}
+
+  header{position:sticky;top:0;z-index:20;background:linear-gradient(#0C0D10 80%,rgba(12,13,16,0));padding:16px 2px 10px}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand b{font-size:20px;font-weight:800;letter-spacing:.02em}
+  .brand .sub{color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .brand small{margin-left:auto;color:var(--mut);font-size:11px}
+
+  /* ---------- setup ---------- */
+  #setup{padding:6px 2px 20px}
+  .seccap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin:22px 0 10px}
+  .seccap .n{margin-left:auto;color:var(--mut2);font-weight:700}
+  .prow{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 8px 0 12px;margin-bottom:7px}
+  .prow .g{width:22px;flex:none;font-size:12px;font-weight:800}
+  .prow.m .g{color:var(--men)} .prow.w .g{color:var(--women)}
+  .prow input{background:none;border:none;color:var(--ink);font-size:15px;padding:12px 0;width:100%;outline:none}
+  .prow .del{background:none;border:none;color:var(--mut2);font-size:20px;padding:6px 8px;flex:none}
+  .add{width:100%;background:var(--panel);border:1px dashed var(--line);color:var(--mut);border-radius:10px;padding:12px;font-size:13.5px;font-weight:600}
+  .add.m{color:var(--men)} .add.w{color:var(--women)}
+
+  .row{display:flex;gap:10px;align-items:center;margin-top:22px}
+  .row label{color:var(--mut);font-size:13px}
+  .step{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-left:auto}
+  .step button{background:none;border:none;color:var(--ink);font-size:20px;width:46px;height:46px}
+  .step .val{width:44px;text-align:center;font-size:16px;font-weight:700}
+  .note{color:var(--mut);font-size:12.5px;line-height:1.55;margin:18px 0 0;border-left:2px solid var(--mixed);padding:2px 0 2px 12px}
+  .go{width:100%;margin-top:22px;background:var(--mixed);color:#111;border:none;border-radius:12px;padding:17px;font-size:16px;font-weight:800}
+
+  /* ---------- play ---------- */
+  #play{display:none}
+  .rhead{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px}
+  .rhead .t{font-size:15px;font-weight:800}
+  .rhead .t .k{color:var(--mut)}
+
+  .court{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px 13px 11px;margin-bottom:12px;
+    border-top:3px solid var(--line)}
+  .court.mixed{border-top-color:var(--mixed)} .court.men{border-top-color:var(--men)} .court.women{border-top-color:var(--women)}
+  .clab{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .clab .nm{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--mut)}
+  .badge{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:99px;margin-left:auto}
+  .badge.mixed{background:rgba(255,194,26,.15);color:var(--mixed)}
+  .badge.men{background:rgba(79,168,255,.15);color:var(--men)}
+  .badge.women{background:rgba(255,111,176,.15);color:var(--women)}
+
+  .side{display:flex;align-items:center;gap:10px;padding:9px 0}
+  .side .names{flex:1;min-width:0}
+  .side .names .p{font-size:15.5px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .side .win{display:inline-block;font-size:9px;font-weight:800;color:var(--win);border:1px solid rgba(139,240,106,.4);
+    border-radius:4px;padding:1px 4px;margin-left:7px;vertical-align:middle;opacity:0}
+  .side.won .win{opacity:1}
+  .sctrl{display:flex;align-items:center;gap:2px;flex:none}
+  .sctrl button{width:38px;height:38px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;font-size:18px;font-weight:700}
+  .sctrl .sc{width:40px;text-align:center;font-size:26px;font-weight:800}
+  .side.won .sc{color:var(--win)}
+  .vs{height:1px;background:var(--line);margin:1px 4px}
+
+  .bench{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-bottom:12px}
+  .bench .h{font-size:11px;color:var(--mut);font-weight:800;margin-bottom:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12.5px;padding:6px 11px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+  .chip.m{color:var(--men)} .chip.w{color:var(--women)}
+  .empty{color:var(--mut);font-size:13px;text-align:center;padding:22px}
+
+  .nav{display:flex;gap:8px;margin:2px 0}
+  .nav button{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:15px 0;font-size:14px;font-weight:700}
+  .nav .next{flex:2;background:var(--panel2)}
+  .nav button:disabled{opacity:.35}
+  .dots{display:flex;gap:4px;justify-content:center;margin:14px 0 2px;flex-wrap:wrap}
+  .dot{width:8px;height:8px;border-radius:99px;background:var(--panel2)}
+  .dot.done{background:var(--mut2)} .dot.now{background:var(--mixed)}
+
+  .tabbar{display:flex;gap:8px;margin:18px 0 0}
+  .tabbar button{flex:1;background:none;border:none;color:var(--mut);font-size:12px;font-weight:700;padding:11px;border-top:1px solid var(--line)}
+  .tabbar button.on{color:var(--mixed);border-top:2px solid var(--mixed)}
+
+  /* ---------- standings ---------- */
+  #board{display:none}
+  .sortbar{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:4px;margin:2px 0 14px}
+  .sortbar button{flex:1;background:none;border:none;color:var(--mut);font-size:12.5px;font-weight:700;padding:11px;border-radius:8px}
+  .sortbar button.on{background:var(--panel2);color:var(--ink)}
+  .thead{display:flex;align-items:center;gap:9px;padding:6px 6px 10px;color:var(--mut2);font-size:11px;font-weight:800;letter-spacing:.06em}
+  .thead .who{flex:1}
+  .thead .c{width:32px;text-align:center}
+  .thead .c.act{color:var(--mixed)}
+  .lbrow{display:flex;align-items:center;gap:9px;padding:11px 6px;border-bottom:1px solid var(--line)}
+  .lbrow .rk{width:22px;text-align:center;color:var(--mut2);font-weight:800;font-size:14px}
+  .lbrow .who{flex:1;min-width:0}
+  .lbrow .who .nm{font-size:15px}
+  .lbrow .who .var{font-size:11px;color:var(--mut);margin-top:2px}
+  .lbrow .c{width:32px;text-align:center;font-size:15px;font-weight:700}
+  .lbrow .c.act{color:var(--mixed)}
+  .lbrow .c.diff.pos{color:var(--win)} .lbrow .c.diff.neg{color:#FF6B5E}
+  .lbrow .c.diff.pos.act,.lbrow .c.diff.neg.act{color:var(--mixed)}
+  .lbrow.top1 .rk{color:var(--mixed)}
+  .tdot{display:inline-block;width:7px;height:7px;border-radius:99px;margin-right:6px;vertical-align:middle;transform:translateY(-1px)}
+  .tdot.m{background:var(--men)} .tdot.w{background:var(--women)}
+  .reset{width:100%;margin-top:22px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:11px;padding:13px;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><b>SUPREME</b><span class="sub">Tennis Rounds</span><small id="hsub">setup</small></div>
+</header>
+
+<!-- ============ SETUP ============ -->
+<section id="setup">
+  <div class="seccap cap">Men <span class="n" id="mCount">0</span></div>
+  <div id="menList"></div>
+  <button class="add m" onclick="addPlayer('m')">+ Add man</button>
+
+  <div class="seccap cap">Women <span class="n" id="wCount">0</span></div>
+  <div id="womenList"></div>
+  <button class="add w" onclick="addPlayer('w')">+ Add woman</button>
+
+  <div class="row">
+    <label>Rounds</label>
+    <div class="step">
+      <button onclick="bumpR(-1)">–</button><div class="val mono" id="rVal">6</div><button onclick="bumpR(1)">+</button>
+    </div>
+  </div>
+
+  <p class="note">Each round fills both courts with a doubles match, and the format rotates — <b>mixed</b>, <b>men's</b>, and <b>women's</b> doubles — so everyone gets a turn at each while playing time stays as even as possible. Play the match, then type in the games. Standings build from your scores.</p>
+  <p class="note" id="setupWarn" style="display:none;border-color:#FF6B5E;color:#FFB4A8"></p>
+
+  <button class="go" onclick="startSession()">Generate rounds</button>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section id="play">
+  <div class="rhead">
+    <div class="t"><span class="k">ROUND</span> <span id="rnum">1</span> <span class="k">/</span> <span id="rtot">6</span></div>
+    <div class="nav" style="margin:0;gap:6px;flex:none">
+      <button id="prevBtn" onclick="go(-1)" style="width:52px;flex:none;padding:10px 0">‹</button>
+      <button id="nextBtn" onclick="go(1)" style="width:52px;flex:none;padding:10px 0">›</button>
+    </div>
+  </div>
+
+  <div id="courts"></div>
+  <div class="bench" id="benchBox"></div>
+  <div class="dots" id="dots"></div>
+  <button class="reset" style="margin-top:12px" onclick="reshuffle()">⟳ Reshuffle matchups</button>
+
+  <div class="tabbar">
+    <button class="on" onclick="show('play')">Rounds</button>
+    <button onclick="show('board')">Standings</button>
+  </div>
+</section>
+
+<!-- ============ STANDINGS ============ -->
+<section id="board">
+  <div class="sortbar">
+    <button id="sortWon" class="on" onclick="setSort('won')">Matches won</button>
+    <button id="sortPts" onclick="setSort('points')">Points scored</button>
+  </div>
+  <div class="thead"><div style="width:22px"></div><div class="who">Player</div>
+    <div class="c">P</div><div class="c" id="thW">W</div><div class="c" id="thPts">Pts</div><div class="c">+/−</div></div>
+  <div id="lb"></div>
+  <p class="note" style="margin-top:16px">P = matches played · W = matches won · Pts = games scored · +/− = games difference. Use the toggle up top to rank by matches won or by points scored. The line under each name shows how many mixed vs. men's/women's doubles they're scheduled for.</p>
+  <button class="reset" onclick="show('play')">‹ Back to rounds</button>
+  <button class="reset" onclick="if(confirm('Clear all scores?')){S.scores={};renderCourts();renderBoard();}">Clear scores</button>
+  <button class="reset" onclick="newSession()">New session</button>
+</section>
+
+<script>
+const S={ men:["M1","M2","M3","M4","M5","M6","M7"],
+         women:["W1","W2","W3","W4","W5","W6","W7"],
+         rounds:6, sched:[], tc:{}, cur:0, scores:{}, seed:1, sortBy:'won' };
+
+/* ---------- persistence (survives refresh / app close) ---------- */
+const STORE='supremeTennis_v1';
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const r=localStorage.getItem(STORE); if(!r) return false;
+  Object.assign(S, JSON.parse(r)); return true; }catch(e){ return false; } }
+function newSession(){ if(confirm('Start a new session? This clears the saved roster and scores.')){
+  try{ localStorage.removeItem(STORE); }catch(e){} location.reload(); } }
+
+/* ---------- setup ---------- */
+function renderRoster(){
+  const ml=document.getElementById('menList'), wl=document.getElementById('womenList');
+  const rowHTML=(kind,n,i)=>`<div class="prow ${kind}">
+      <span class="g">${kind==='m'?'M':'W'}</span>
+      <input value="${n.replace(/"/g,'&quot;')}" placeholder="Name" onchange="renameP('${kind}',${i},this)">
+      <button class="del" onclick="delPlayer('${kind}',${i})">×</button></div>`;
+  ml.innerHTML=S.men.map((n,i)=>rowHTML('m',n,i)).join('');
+  wl.innerHTML=S.women.map((n,i)=>rowHTML('w',n,i)).join('');
+  document.getElementById('mCount').textContent=S.men.length;
+  document.getElementById('wCount').textContent=S.women.length;
+  save();
+}
+function addPlayer(k){ const a=k==='m'?S.men:S.women; a.push((k==='m'?'M':'W')+(a.length+1)); renderRoster(); }
+function delPlayer(k,i){ (k==='m'?S.men:S.women).splice(i,1); renderRoster(); }
+function renameP(k,i,el){ const a=k==='m'?S.men:S.women; a[i]=el.value.trim()|| (k==='m'?'M':'W')+(i+1); save(); }
+function bumpR(d){ S.rounds=Math.max(2,Math.min(20,S.rounds+d)); document.getElementById('rVal').textContent=S.rounds; save(); }
+
+/* ---------- scheduler (history-aware, maximises partner/opponent variety) ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const PK=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function pinc(m,a,b){const k=PK(a,b);m[k]=(m[k]||0)+1;}
+function pget(m,a,b){return m[PK(a,b)]||0;}
+function fairPick(pool,plays,k,rng){
+  if(k>=pool.length) return shuffle(pool,rng).slice(0,k);
+  const sorted=[...pool].sort((a,b)=>plays[a]-plays[b]);
+  const cutVal=plays[sorted[k-1]];
+  const must=sorted.filter(p=>plays[p]<cutVal);
+  const tie=shuffle(sorted.filter(p=>plays[p]===cutVal),rng);
+  return must.concat(tie).slice(0,k);
+}
+function arrangeRound(selM,selW,types,rng){
+  const m=shuffle(selM,rng), w=shuffle(selW,rng); let mi=0,wi=0; const courts=[];
+  for(const t of types){
+    if(t==='mixed'){ const a=m[mi++],b=m[mi++],c=w[wi++],d=w[wi++];
+      courts.push(rng()<0.5?{type:t,s1:[a,c],s2:[b,d]}:{type:t,s1:[a,d],s2:[b,c]}); }
+    else if(t==='men'){ const g=shuffle([m[mi++],m[mi++],m[mi++],m[mi++]],rng); courts.push({type:t,s1:[g[0],g[1]],s2:[g[2],g[3]]}); }
+    else { const g=shuffle([w[wi++],w[wi++],w[wi++],w[wi++]],rng); courts.push({type:t,s1:[g[0],g[1]],s2:[g[2],g[3]]}); }
+  }
+  return courts;
+}
+function roundCost(courts,pc,oc,tc){
+  let cost=0;
+  for(const c of courts){
+    cost += 3*pget(pc,c.s1[0],c.s1[1]) + 3*pget(pc,c.s2[0],c.s2[1]);
+    for(const i of c.s1) for(const j of c.s2) cost += pget(oc,i,j);
+    const f=c.type==='mixed'?'mixed':'dbl';
+    for(const p of [...c.s1,...c.s2]) cost += 0.5*tc[p][f];
+  }
+  return cost;
+}
+function feasibleRange(s,M,W){ let lo=Math.max(0,s-W),hi=Math.min(s,M); lo=Math.ceil(lo/2)*2;hi=Math.floor(hi/2)*2; return lo<=hi?[lo,hi]:null; }
+function buildSchedule(seed){
+  const rng=mulberry32(seed||1);
+  const men=[...S.men], women=[...S.women], M=men.length,W=women.length,N=M+W;
+  const plays={},rest={},tc={},pc={},oc={}; [...men,...women].forEach(n=>{plays[n]=0;rest[n]=0;tc[n]={mixed:0,dbl:0};});
+  let cumMen=0,cumSeats=0; const sched=[];
+  for(let r=0;r<S.rounds;r++){
+    let seats = N>=8?8:(N>=4?4:0), fr=null;
+    if(seats===8){ fr=feasibleRange(8,M,W); if(!fr){seats=4;fr=feasibleRange(4,M,W);} }
+    else if(seats===4){ fr=feasibleRange(4,M,W); }
+    if(!fr||seats===0){ sched.push({courts:[],benchM:men,benchW:women}); continue; }
+    const [lo,hi]=fr; let mS=lo,err=Infinity;
+    for(let c=lo;c<=hi;c+=2){ const e=Math.abs((cumMen+c)-(cumSeats+seats)*(M/N)); if(e<err){err=e;mS=c;} }
+    const wS=seats-mS; cumMen+=mS; cumSeats+=seats;
+    let types;
+    if(seats===8){ types = mS===8?['men','men'] : mS===6?['mixed','men'] :
+        mS===4?(r%2===0?['mixed','mixed']:['men','women']) : mS===2?['mixed','women'] : ['women','women']; }
+    else { types = mS===4?['men'] : mS===2?['mixed'] : ['women']; }
+    // search many fair candidate line-ups, keep the one with least repeat partners/opponents
+    let best=null,bestCost=Infinity;
+    for(let t=0;t<400;t++){
+      const selM=fairPick(men,plays,mS,rng), selW=fairPick(women,plays,wS,rng);
+      const courts=arrangeRound(selM,selW,types,rng);
+      const cost=roundCost(courts,pc,oc,tc);
+      if(cost<bestCost){ bestCost=cost; best=courts; }
+      if(cost===0) break;
+    }
+    const act=new Set();
+    best.forEach(c=>{ [...c.s1,...c.s2].forEach(p=>act.add(p));
+      pinc(pc,c.s1[0],c.s1[1]); pinc(pc,c.s2[0],c.s2[1]);
+      for(const i of c.s1) for(const j of c.s2) pinc(oc,i,j);
+      const f=c.type==='mixed'?'mixed':'dbl'; [...c.s1,...c.s2].forEach(p=>tc[p][f]++); });
+    [...men,...women].forEach(n=>{ if(act.has(n)){plays[n]++;rest[n]=0;} else rest[n]++; });
+    sched.push({courts:best,benchM:men.filter(n=>!act.has(n)),benchW:women.filter(n=>!act.has(n))});
+  }
+  S.sched=sched; S.tc=tc;
+}
+
+/* ---------- session ---------- */
+function startSession(){
+  const N=S.men.length+S.women.length;
+  const warn=document.getElementById('setupWarn');
+  if(N<4){ warn.style.display='block'; warn.textContent='Add at least 4 players to form a doubles court.'; return; }
+  warn.style.display='none';
+  S.seed=(Math.random()*1e9)|0;
+  buildSchedule(S.seed); S.scores={}; S.cur=0;
+  document.getElementById('setup').style.display='none';
+  document.getElementById('play').style.display='block';
+  document.getElementById('rtot').textContent=S.rounds;
+  buildDots(); renderCourts(); renderBoard(); save();
+}
+function reshuffle(){
+  const has=Object.keys(S.scores).length>0;
+  if(has && !confirm('Reshuffle matchups? This clears the scores you\'ve entered.')) return;
+  S.seed=(Math.random()*1e9)|0;
+  buildSchedule(S.seed); S.scores={}; S.cur=0;
+  buildDots(); renderCourts(); renderBoard(); show('play'); save();
+}
+
+/* ---------- render courts ---------- */
+function gender(n){ return S.men.includes(n)?'m':'w'; }
+function scoreOf(r,ci){ return S.scores[r+'-'+ci] || {a:0,b:0}; }
+function courtCard(ci,c){
+  const r=S.cur, sc=scoreOf(r,ci);
+  const aw=sc.a>sc.b, bw=sc.b>sc.a;
+  const nm=t=> t==='mixed'?"MIXED":t==='men'?"MEN'S":"WOMEN'S";
+  const sideRow=(side,names,val,won)=>`<div class="side ${won?'won':''}">
+      <div class="names"><div class="p">${names[0]}</div><div class="p">${names[1]}</div><span class="win">WON</span></div>
+      <div class="sctrl">
+        <button onclick="bumpScore(${ci},'${side}',-1)">–</button>
+        <div class="sc mono">${val}</div>
+        <button onclick="bumpScore(${ci},'${side}',1)">+</button></div></div>`;
+  return `<div class="court ${c.type}">
+      <div class="clab"><span class="nm">COURT ${ci+1}</span><span class="badge ${c.type}">${nm(c.type)}</span></div>
+      ${sideRow('a',c.s1,sc.a,aw)}
+      <div class="vs"></div>
+      ${sideRow('b',c.s2,sc.b,bw)}</div>`;
+}
+function renderCourts(){
+  const bt=S.sched[S.cur]; if(!bt) return;
+  document.getElementById('rnum').textContent=S.cur+1;
+  document.getElementById('hsub').textContent=`round ${S.cur+1}/${S.rounds}`;
+  const wrap=document.getElementById('courts');
+  if(!bt.courts.length){ wrap.innerHTML=`<div class="court"><div class="empty">Not enough players this round.</div></div>`; }
+  else wrap.innerHTML=bt.courts.map((c,ci)=>courtCard(ci,c)).join('');
+  const bench=[...(bt.benchM||[]),...(bt.benchW||[])];
+  const bn=document.getElementById('benchBox');
+  if(bench.length) bn.innerHTML=`<div class="h cap">Resting · ${bench.length}</div><div class="chips">`+
+    (bt.benchM||[]).map(n=>`<span class="chip m">${n}</span>`).join('')+
+    (bt.benchW||[]).map(n=>`<span class="chip w">${n}</span>`).join('')+`</div>`;
+  else bn.innerHTML=`<div class="h cap">Resting · 0</div><div class="chips"><span class="chip">Everyone's on court</span></div>`;
+  document.getElementById('prevBtn').disabled=S.cur===0;
+  document.getElementById('nextBtn').disabled=S.cur===S.rounds-1;
+  updateDots();
+}
+function bumpScore(ci,side,d){
+  const key=S.cur+'-'+ci; const sc=S.scores[key]||{a:0,b:0};
+  sc[side]=Math.max(0,Math.min(99,sc[side]+d)); S.scores[key]=sc;
+  renderCourts(); renderBoard(); save();
+}
+function go(d){ const n=S.cur+d; if(n<0||n>=S.rounds)return; S.cur=n; renderCourts(); save(); window.scrollTo(0,0); }
+
+function buildDots(){ const el=document.getElementById('dots'); el.innerHTML='';
+  for(let i=0;i<S.rounds;i++) el.insertAdjacentHTML('beforeend',`<div class="dot"></div>`); }
+function updateDots(){ document.querySelectorAll('.dot').forEach((el,i)=>{
+  const played=(S.sched[i]?.courts||[]).some((c,ci)=>{const s=scoreOf(i,ci);return s.a||s.b;});
+  el.classList.toggle('done', played && i!==S.cur); el.classList.toggle('now', i===S.cur); }); }
+
+/* ---------- standings ---------- */
+function setSort(mode){ S.sortBy=mode;
+  document.getElementById('sortWon').classList.toggle('on',mode==='won');
+  document.getElementById('sortPts').classList.toggle('on',mode==='points');
+  document.getElementById('thW').classList.toggle('act',mode==='won');
+  document.getElementById('thPts').classList.toggle('act',mode==='points');
+  renderBoard(); save();
+}
+function renderBoard(){
+  const stats={}; [...S.men,...S.women].forEach(n=>stats[n]={p:0,w:0,gf:0,ga:0});
+  S.sched.forEach((bt,r)=> (bt.courts||[]).forEach((c,ci)=>{
+    const sc=scoreOf(r,ci); if(!sc.a && !sc.b) return;
+    const s1=c.s1, s2=c.s2, aw=sc.a>sc.b, bw=sc.b>sc.a;
+    s1.forEach(n=>{stats[n].p++;stats[n].gf+=sc.a;stats[n].ga+=sc.b;if(aw)stats[n].w++;});
+    s2.forEach(n=>{stats[n].p++;stats[n].gf+=sc.b;stats[n].ga+=sc.a;if(bw)stats[n].w++;});
+  }));
+  const arr=[...S.men.map(n=>({n,g:'m'})),...S.women.map(n=>({n,g:'w'}))]
+    .map(x=>({...x,...stats[x.n],diff:stats[x.n].gf-stats[x.n].ga}));
+  const cmp = S.sortBy==='points'
+    ? (a,b)=> b.gf-a.gf || b.w-a.w || b.diff-a.diff || b.p-a.p
+    : (a,b)=> b.w-a.w || b.diff-a.diff || b.gf-a.gf || b.p-a.p;
+  arr.sort(cmp);
+  const wAct=S.sortBy==='won'?'act':'', pAct=S.sortBy==='points'?'act':'';
+  const el=document.getElementById('lb'); el.innerHTML='';
+  arr.forEach((x,i)=>{ const tcv=S.tc[x.n]||{mixed:0,dbl:0};
+    const ds=x.diff>0?'pos':x.diff<0?'neg':''; const dtxt=x.diff>0?'+'+x.diff:''+x.diff;
+    el.insertAdjacentHTML('beforeend',
+    `<div class="lbrow ${i===0&&x.p>0?'top1':''}">
+      <div class="rk mono">${i+1}</div>
+      <div class="who"><div class="nm"><span class="tdot ${x.g}"></span>${x.n}</div>
+        <div class="var">mixed ${tcv.mixed} · doubles ${tcv.dbl}</div></div>
+      <div class="c mono">${x.p}</div>
+      <div class="c mono ${wAct}">${x.w}</div>
+      <div class="c mono ${pAct}">${x.p?x.gf:'–'}</div>
+      <div class="c mono diff ${ds}">${x.p?dtxt:'–'}</div></div>`);
+  });
+}
+function show(which){
+  document.getElementById('play').style.display = which==='play'?'block':'none';
+  document.getElementById('board').style.display= which==='board'?'block':'none';
+  if(which==='board') renderBoard();
+  document.querySelectorAll('.tabbar button').forEach((b,i)=>b.classList.toggle('on',(which==='play')===(i===0)));
+  window.scrollTo(0,0);
+}
+/* ---------- init: resume if a saved session exists ---------- */
+(function init(){
+  const had=load();
+  renderRoster();
+  document.getElementById('rVal').textContent=S.rounds;
+  if(had && S.sched && S.sched.length){
+    document.getElementById('setup').style.display='none';
+    document.getElementById('play').style.display='block';
+    document.getElementById('rtot').textContent=S.rounds;
+    S.cur=Math.min(S.cur||0, S.rounds-1);
+    setSort(S.sortBy||'won');
+    buildDots(); renderCourts(); renderBoard();
+  }
+})();
+</script>
+</body>
+</html>
